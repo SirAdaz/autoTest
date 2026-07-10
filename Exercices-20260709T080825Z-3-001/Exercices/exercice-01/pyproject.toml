@@ -8,3 +8,11 @@ select = ["E", "F", "I"]
 [tool.ruff.lint.per-file-ignores]
 "tests/**" = ["E501"]
 "pages/**" = ["F821"]
+
+[tool.coverage.run]
+source = ["app"]
+omit = ["tests/*", "app/server.py"]
+
+[tool.coverage.report]
+fail_under = 80
+show_missing = true

@@ -5,12 +5,8 @@ from uuid import uuid4
 import pytest
 from dotenv import load_dotenv
 from faker import Faker
-from selenium import webdriver
-from selenium.webdriver.chrome.options import Options
 
 from app.inscription import creer_compte, supprimer_compte
-from pages.dashboard_page import DashboardPage
-from pages.login_page import LoginPage
 
 load_dotenv()
 
@@ -48,23 +44,6 @@ def payment_api_url(config: TestConfig) -> str:
   return config.payment_api_url
 
 
-def _headless_enabled() -> bool:
-  return os.getenv("HEADLESS", "true").lower() in ("1", "true", "yes")
-
-
-@pytest.fixture
-def driver():
-  options = Options()
-  if _headless_enabled():
-    options.add_argument("--headless=new")
-  options.add_argument("--no-sandbox")
-  options.add_argument("--disable-dev-shm-usage")
-
-  browser = webdriver.Chrome(options=options)
-  yield browser
-  browser.quit()
-
-
 @pytest.fixture
 def faker_instance(config: TestConfig) -> Faker:
   fake = Faker("fr_FR")
@@ -84,13 +63,3 @@ def apprenant(faker_instance: Faker, config: TestConfig) -> dict[str, str]:
   yield data
   supprimer_compte(data["email"], config.base_url)
 
-
-@pytest.fixture
-def session_connectee(driver, config: TestConfig) -> DashboardPage:
-  login_page = LoginPage(driver, config.base_url)
-  dashboard = login_page.open().login(
-    config.test_user_email,
-    config.test_user_password,
-  )
-  assert dashboard.is_displayed(), "La fixture session_connectee n'a pas pu se connecter"
-  return dashboard

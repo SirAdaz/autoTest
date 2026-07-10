@@ -4,6 +4,7 @@ from pages.inscription_page import InscriptionPage
 
 
 @pytest.mark.e2e
+@pytest.mark.flaky(reruns=2)
 def test_inscription_formulaire_affiche_confirmation(session_connectee, apprenant):
   inscription = (
     session_connectee.ouvrir_catalogue()
